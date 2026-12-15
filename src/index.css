@@ -1,0 +1,311 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Theme CSS variables (overridden by ThemeContext at runtime) ─────────── */
+:root {
+  --t-primary:   26 35 126;    /* lra-navy   #1a237e */
+  --t-primary-l: 57 73 171;   /* lra-light  #3949ab */
+  --t-accent:    255 214 0;   /* lra-accent #ffd600 */
+  --t-bg:        240 244 255; /* lra-bg     #f0f4ff */
+
+  /* Semantic tokens — light mode */
+  --c-bg:          249 250 251;   /* page background   gray-50  */
+  --c-surface:     255 255 255;   /* card / panel      white    */
+  --c-surface-2:   243 244 246;   /* elevated surface  gray-100 */
+  --c-border:      229 231 235;   /* border            gray-200 */
+  --c-border-sub:  243 244 246;   /* subtle border     gray-100 */
+  --c-text-1:       17  24  39;   /* primary text      gray-900 */
+  --c-text-2:       55  65  81;   /* secondary text    gray-700 */
+  --c-text-3:      107 114 128;   /* muted text        gray-500 */
+  --c-text-4:      156 163 175;   /* disabled text     gray-400 */
+
+  color-scheme: light;
+}
+
+/* Dark mode — flip every semantic token */
+.dark {
+  --c-bg:          11  18  32;    /* page background   custom dark */
+  --c-surface:     24  33  52;    /* card / panel      gray-800-ish */
+  --c-surface-2:   31  41  55;    /* elevated surface  gray-800 */
+  --c-border:      55  65  81;    /* border            gray-700 */
+  --c-border-sub:  45  55  72;    /* subtle border */
+  --c-text-1:     243 244 246;    /* primary text      gray-100 */
+  --c-text-2:     209 213 219;    /* secondary text    gray-300 */
+  --c-text-3:     156 163 175;    /* muted text        gray-400 */
+  --c-text-4:     107 114 128;    /* disabled text     gray-500 */
+
+  color-scheme: dark;
+}
+
+/* ── Seasonal decoration animations ─────────────────────────────────────── */
+@keyframes fall {
+  0%   { transform: translateY(-10vh) rotate(0deg);   opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0.3; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  50%       { opacity: 1; transform: scale(1)   rotate(180deg); }
+}
+@keyframes float-up {
+  0%   { transform: translateY(0)     rotate(0deg);   opacity: 0.9; }
+  100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+}
+.theme-particle {
+  position: fixed; pointer-events: none; z-index: 9999;
+  user-select: none; font-size: 1.25rem; line-height: 1;
+}
+.particle-fall    { animation: fall     linear infinite; }
+.particle-twinkle { animation: twinkle  ease-in-out infinite; }
+.particle-float   { animation: float-up linear infinite; }
+
+/* ── Base layer ──────────────────────────────────────────────────────────── */
+@layer base {
+  * { box-sizing: border-box; }
+
+  html {
+    /* Smooth theme switching on all surfaces */
+    transition: background-color 0.25s ease, color 0.2s ease;
+  }
+
+  body {
+    background-color: rgb(var(--c-bg));
+    color: rgb(var(--c-text-1));
+    font-family: 'Inter', system-ui, sans-serif;
+    @apply antialiased;
+  }
+
+  /* Native form controls inherit the right color-scheme from :root / .dark */
+  select, textarea, input {
+    color: rgb(var(--c-text-1));
+    background-color: rgb(var(--c-surface));
+    border-color: rgb(var(--c-border));
+  }
+
+  /* Smooth transitions for major surfaces only */
+  header, aside, main, .card, select, textarea, input {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.15s ease;
+  }
+}
+
+/* ── Component layer ─────────────────────────────────────────────────────── */
+@layer components {
+  .btn {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm
+           transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-lra-navy text-white hover:bg-navy-600 active:bg-navy-700 shadow-sm;
+  }
+  .btn-secondary {
+    @apply btn border shadow-sm
+           bg-white       text-gray-700   border-gray-200 hover:bg-gray-50  active:bg-gray-100
+           dark:bg-gray-800 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-700;
+  }
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+  .btn-ghost {
+    @apply btn
+           text-gray-600 hover:bg-gray-100
+           dark:text-gray-300 dark:hover:bg-gray-700/60;
+  }
+  .input {
+    @apply w-full px-3 py-2 rounded-lg border text-sm transition-colors
+           focus:outline-none focus:ring-2
+           bg-white       border-gray-300 text-gray-900 placeholder:text-gray-400
+           focus:ring-lra-navy/30 focus:border-lra-navy
+           dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100 dark:placeholder:text-gray-500
+           dark:focus:ring-lra-light/30 dark:focus:border-lra-light;
+  }
+  .label {
+    @apply block text-xs font-semibold uppercase tracking-wide mb-1
+           text-gray-700 dark:text-gray-300;
+  }
+  .card {
+    @apply rounded-xl border shadow-sm
+           bg-white border-gray-200
+           dark:bg-gray-800 dark:border-gray-700;
+  }
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold;
+  }
+}
+
+/* Spinner */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { animation: spin 0.8s linear infinite; }
+
+/* Sidebar width transition */
+.sidebar-transition { transition: width 0.2s ease; }
+
+/* Toast */
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+.toast-enter { animation: slideIn 0.25s ease forwards; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIGHT MODE — explicit, unambiguous rules (no .dark prefix)
+   These guarantee readability even when Tailwind classes are inconsistent.
+   They sit outside @layer so they win over compiled utilities by cascade.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Light: text ───────────────────────────────────────────────────────── */
+html:not(.dark) .text-gray-900 { color: rgb(17  24  39); }
+html:not(.dark) .text-gray-800 { color: rgb(31  41  55); }
+html:not(.dark) .text-gray-700 { color: rgb(55  65  81); }
+html:not(.dark) .text-gray-600 { color: rgb(75  85  99); }
+html:not(.dark) .text-gray-500 { color: rgb(107 114 128); }
+html:not(.dark) .text-gray-400 { color: rgb(156 163 175); }
+
+/* ── Light: backgrounds ────────────────────────────────────────────────── */
+html:not(.dark) .bg-white    { background-color: rgb(255 255 255); }
+html:not(.dark) .bg-gray-50  { background-color: rgb(249 250 251); }
+html:not(.dark) .bg-gray-100 { background-color: rgb(243 244 246); }
+html:not(.dark) .bg-gray-200 { background-color: rgb(229 231 235); }
+
+/* ── Light: hover backgrounds ──────────────────────────────────────────── */
+html:not(.dark) .hover\:bg-gray-50:hover  { background-color: rgb(249 250 251); }
+html:not(.dark) .hover\:bg-gray-100:hover { background-color: rgb(243 244 246); }
+
+/* ── Light: borders ────────────────────────────────────────────────────── */
+html:not(.dark) .border-gray-100 { border-color: rgb(243 244 246); }
+html:not(.dark) .border-gray-200 { border-color: rgb(229 231 235); }
+
+/* ── Light: tables ─────────────────────────────────────────────────────── */
+html:not(.dark) thead,
+html:not(.dark) thead tr { background-color: rgb(249 250 251); }
+html:not(.dark) th        { color: rgb(75 85 99); border-color: rgb(229 231 235); }
+html:not(.dark) td        { color: rgb(31 41 55); border-color: rgb(243 244 246); }
+html:not(.dark) tbody tr:hover { background-color: rgb(249 250 251); }
+
+/* ── Light: form controls ──────────────────────────────────────────────── */
+html:not(.dark) select,
+html:not(.dark) textarea {
+  background-color: rgb(255 255 255);
+  border-color: rgb(209 213 219);
+  color: rgb(17 24 39);
+}
+html:not(.dark) input[type="text"],
+html:not(.dark) input[type="email"],
+html:not(.dark) input[type="number"],
+html:not(.dark) input[type="password"],
+html:not(.dark) input[type="search"],
+html:not(.dark) input[type="tel"],
+html:not(.dark) input[type="url"],
+html:not(.dark) input[type="date"],
+html:not(.dark) input[type="datetime-local"],
+html:not(.dark) input[type="time"] {
+  background-color: rgb(255 255 255);
+  border-color: rgb(209 213 219);
+  color: rgb(17 24 39);
+}
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder { color: rgb(156 163 175); }
+
+/* ── Light: scrollbar ──────────────────────────────────────────────────── */
+html:not(.dark) ::-webkit-scrollbar-track { background: rgb(243 244 246); }
+html:not(.dark) ::-webkit-scrollbar-thumb { background: rgb(209 213 219); border-radius: 4px; }
+html:not(.dark) ::-webkit-scrollbar-thumb:hover { background: rgb(156 163 175); }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DARK MODE — global colour remapping
+   Placed outside @layer so these rules win over all Tailwind utilities without
+   needing !important. The compound selector (.dark .class) beats the
+   single-class Tailwind rule by specificity.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Dark: text ────────────────────────────────────────────────────────── */
+.dark .text-gray-900 { color: rgb(243 244 246); }
+.dark .text-gray-800 { color: rgb(229 231 235); }
+.dark .text-gray-700 { color: rgb(209 213 219); }
+.dark .text-gray-600 { color: rgb(156 163 175); }
+.dark .text-gray-500 { color: rgb(107 114 128); }
+.dark .text-gray-400 { color: rgb(75 85 99); }
+
+/* ── Dark: backgrounds ─────────────────────────────────────────────────── */
+.dark .bg-white    { background-color: rgb(24  33  52); }
+.dark .bg-gray-50  { background-color: rgb(11  18  32); }
+.dark .bg-gray-100 { background-color: rgb(31  41  55); }
+.dark .bg-gray-200 { background-color: rgb(55  65  81); }
+
+/* ── Dark: hover backgrounds ───────────────────────────────────────────── */
+.dark .hover\:bg-gray-50:hover  { background-color: rgb(31 41 55); }
+.dark .hover\:bg-gray-100:hover { background-color: rgb(55 65 81); }
+.dark .hover\:bg-white:hover    { background-color: rgb(55 65 81); }
+
+/* ── Dark: borders ─────────────────────────────────────────────────────── */
+.dark .border-gray-100 { border-color: rgb(45  55  72); }
+.dark .border-gray-200 { border-color: rgb(55  65  81); }
+.dark .divide-gray-100 > * + * { border-color: rgb(45 55 72); }
+.dark .divide-gray-200 > * + * { border-color: rgb(55 65 81); }
+
+/* ── Dark: tables ──────────────────────────────────────────────────────── */
+.dark thead,
+.dark thead tr { background-color: rgb(31 41 55); }
+.dark th       { color: rgb(156 163 175); border-color: rgb(55 65 81); }
+.dark td       { color: rgb(209 213 219); border-color: rgb(45 55 72); }
+.dark tbody tr { border-color: rgb(45 55 72); }
+.dark tbody tr:hover { background-color: rgb(31 41 55) !important; }
+
+/* ── Dark: status tinted backgrounds ──────────────────────────────────── */
+.dark .bg-blue-50    { background-color: rgb(30 58 138 / 0.25); }
+.dark .bg-blue-100   { background-color: rgb(30 58 138 / 0.35); }
+.dark .bg-green-50   { background-color: rgb(5  46  22 / 0.35); }
+.dark .bg-green-100  { background-color: rgb(5  46  22 / 0.45); }
+.dark .bg-red-50     { background-color: rgb(69 10  10 / 0.35); }
+.dark .bg-red-100    { background-color: rgb(69 10  10 / 0.45); }
+.dark .bg-yellow-50  { background-color: rgb(69 56  10 / 0.35); }
+.dark .bg-yellow-100 { background-color: rgb(69 56  10 / 0.45); }
+.dark .bg-purple-50  { background-color: rgb(46 16 101 / 0.35); }
+.dark .bg-orange-50  { background-color: rgb(67 20   7 / 0.35); }
+
+/* ── Dark: status text ─────────────────────────────────────────────────── */
+.dark .text-blue-700  { color: rgb(147 197 253); }
+.dark .text-blue-800  { color: rgb(191 219 254); }
+.dark .text-green-700 { color: rgb(134 239 172); }
+.dark .text-green-800 { color: rgb(187 247 208); }
+.dark .text-red-700   { color: rgb(252 165 165); }
+.dark .text-red-800   { color: rgb(254 202 202); }
+.dark .text-yellow-700{ color: rgb(253 230 138); }
+.dark .text-yellow-800{ color: rgb(254 240 138); }
+.dark .text-purple-700{ color: rgb(216 180 254); }
+.dark .text-orange-700{ color: rgb(253 186 116); }
+
+/* ── Dark: form controls ───────────────────────────────────────────────── */
+.dark select,
+.dark textarea {
+  background-color: rgb(31 41 55);
+  border-color: rgb(55 65 81);
+  color: rgb(229 231 235);
+}
+.dark input[type="text"],
+.dark input[type="email"],
+.dark input[type="number"],
+.dark input[type="password"],
+.dark input[type="search"],
+.dark input[type="tel"],
+.dark input[type="url"],
+.dark input[type="date"],
+.dark input[type="datetime-local"],
+.dark input[type="time"] {
+  background-color: rgb(31 41 55);
+  border-color: rgb(55 65 81);
+  color: rgb(229 231 235);
+}
+.dark input::placeholder,
+.dark textarea::placeholder { color: rgb(107 114 128); }
+
+/* ── Dark: shadows ─────────────────────────────────────────────────────── */
+.dark .shadow-sm { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.5); }
+.dark .shadow    { box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.6), 0 1px 2px -1px rgb(0 0 0 / 0.6); }
+.dark .shadow-xl { box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.7), 0 8px 10px -6px rgb(0 0 0 / 0.6); }
+
+/* ── Dark: scrollbar ───────────────────────────────────────────────────── */
+.dark ::-webkit-scrollbar-track { background: rgb(11 18 32); }
+.dark ::-webkit-scrollbar-thumb { background: rgb(55 65 81); border-radius: 4px; }
+.dark ::-webkit-scrollbar-thumb:hover { background: rgb(75 85 99); }
