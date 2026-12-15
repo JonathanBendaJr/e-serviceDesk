@@ -120,4 +120,4 @@ This project is proprietary software developed for internal use by LIST MISD. Al
 
 ---
 
-*Developed and maintained by the Management Information Systems Division (MISD), LIST.*
+*Developed and maintained by Liberia Innovation Solution Technology, LIST.*
